@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>席くじ — くじ引き＋指定席ハイブリッド</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>席くじ</h1>
+    <p class="subtitle">くじ引きと指定席を組み合わせて席を決めるアプリ</p>
+  </header>
+
+  <!-- 設定画面 -->
+  <main id="setup-screen" class="screen">
+    <section class="card">
+      <h2>1. 席の配置</h2>
+      <div class="form-row">
+        <label>縦（行数 n）<input type="number" id="rows" min="1" max="50" value="5"></label>
+        <span class="times">×</span>
+        <label>横（列数 m）<input type="number" id="cols" min="1" max="50" value="8"></label>
+      </div>
+      <div class="form-row">
+        <label>全席数
+          <input type="number" id="seat-count" min="1" value="40">
+        </label>
+        <p class="hint">n×m 以下で指定できます。n×m より少ない場合、末尾のマスは使われません。</p>
+      </div>
+
+      <h2>2. 参加人数</h2>
+      <div class="form-row">
+        <label>参加人数
+          <input type="number" id="participants" min="1" value="40">
+        </label>
+        <p class="hint">初期値は全席数と同じです。全席数以下で指定してください。</p>
+      </div>
+
+      <p id="setup-error" class="error" role="alert"></p>
+      <button id="start-btn" class="btn primary large">くじを始める</button>
+      <button id="resume-btn" class="btn large" hidden>前回の続きから再開</button>
+    </section>
+  </main>
+
+  <!-- くじ画面 -->
+  <main id="draw-screen" class="screen" hidden>
+    <section class="card status-card">
+      <div class="stats">
+        <div><span class="stat-label">くじで決定</span><span id="stat-drawn" class="stat-value">0</span></div>
+        <div><span class="stat-label">指定席</span><span id="stat-reserved" class="stat-value">0</span></div>
+        <div><span class="stat-label">残り人数</span><span id="stat-remaining-people" class="stat-value">0</span></div>
+        <div><span class="stat-label">空席</span><span id="stat-free" class="stat-value">0</span></div>
+      </div>
+
+      <div class="draw-area">
+        <input type="text" id="name-input" placeholder="引く人の名前（任意）" maxlength="30">
+        <button id="draw-btn" class="btn primary large">くじを引く</button>
+      </div>
+
+      <div id="result" class="result" aria-live="polite">
+        <span id="result-number" class="result-number">—</span>
+        <span id="result-label" class="result-label">ボタンを押してくじを引いてください</span>
+      </div>
+
+      <div class="actions">
+        <button id="mode-btn" class="btn" aria-pressed="false">指定席を設定する</button>
+        <button id="undo-btn" class="btn">1つ戻す</button>
+        <button id="reset-btn" class="btn danger">最初からやり直す</button>
+      </div>
+      <p id="mode-hint" class="mode-hint" hidden>
+        指定席モード：空いている席をタップすると「指定席（くじで使わない番号）」になります。もう一度タップで解除。終わったら「指定席の設定を終える」を押してください。
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="legend">
+        <span><i class="swatch free"></i>空席</span>
+        <span><i class="swatch drawn"></i>くじで決定</span>
+        <span><i class="swatch reserved"></i>指定席</span>
+        <span><i class="swatch last"></i>直前に決定</span>
+      </div>
+      <p class="hint front-label">▼ 前（ステージ側）</p>
+      <div id="grid" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>履歴</h2>
+      <ol id="history" class="history"></ol>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <small>データはこのブラウザ内にのみ保存されます。乱数は <code>crypto.getRandomValues</code> を使用しています。</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
